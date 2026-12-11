@@ -1,0 +1,99 @@
+#%RAML 1.0 Library
+usage: Data types shared by the Employee Management API.
+
+types:
+  Department:
+    enum: [ ENGINEERING, FINANCE, HR, SALES, MARKETING, OPERATIONS ]
+
+  EmployeeStatus:
+    enum: [ ACTIVE, ON_LEAVE, TERMINATED ]
+
+  EmployeeRequest:
+    type: object
+    description: Body of POST and PUT. Every property is required.
+    properties:
+      firstName:
+        type: string
+        minLength: 1
+        maxLength: 50
+      lastName:
+        type: string
+        minLength: 1
+        maxLength: 50
+      email:
+        type: string
+        pattern: ^[^@\s]+@[^@\s]+\.[^@\s]+$
+        maxLength: 100
+      department: Department
+      jobTitle:
+        type: string
+        minLength: 1
+        maxLength: 80
+      salary:
+        type: number
+        minimum: 0.01
+        maximum: 9999999.99
+      hireDate:
+        type: date-only
+      status: EmployeeStatus
+    additionalProperties: false
+
+  EmployeePatch:
+    type: object
+    description: Body of PATCH. Every property is optional; only the ones sent are changed.
+    properties:
+      firstName?:
+        type: string
+        minLength: 1
+        maxLength: 50
+      lastName?:
+        type: string
+        minLength: 1
+        maxLength: 50
+      email?:
+        type: string
+        pattern: ^[^@\s]+@[^@\s]+\.[^@\s]+$
+      department?: Department
+      jobTitle?:
+        type: string
+        minLength: 1
+        maxLength: 80
+      salary?:
+        type: number
+        minimum: 0.01
+        maximum: 9999999.99
+      status?: EmployeeStatus
+    additionalProperties: false
+
+  Employee:
+    type: EmployeeRequest
+    description: An employee as returned by the API.
+    properties:
+      id:
+        type: integer
+        format: int64
+      version:
+        type: integer
+        description: Optimistic-locking version; the ETag is this number in quotes.
+
+  EmployeePage:
+    type: object
+    properties:
+      content: Employee[]
+      page: integer
+      size: integer
+      totalElements: integer
+      totalPages: integer
+
+  Problem:
+    type: object
+    description: RFC 9457 problem details (application/problem+json).
+    properties:
+      type: string
+      title: string
+      status: integer
+      detail?: string
+      instance?: string
+      errors?:
+        type: object
+        description: Field name to message, for validation failures.

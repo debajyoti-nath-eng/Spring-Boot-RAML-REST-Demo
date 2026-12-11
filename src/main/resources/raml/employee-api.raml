@@ -1,0 +1,213 @@
+#%RAML 1.0
+---
+title: Employee Management API
+version: v1
+baseUri: http://localhost:8081/api/{version}
+mediaType: application/json
+protocols: [ HTTP ]
+description: |
+  Contract-first description of the Employee Management API.
+  The Spring Boot application implements exactly the resources and methods below;
+  `EmployeeRamlContractTest` fails the build if the two ever differ.
+
+uses:
+  emp: types/employee-types.raml
+
+resourceTypes:
+  collection:
+    description: The collection of <<resourcePathName>>.
+    get:
+      description: List <<resourcePathName>>, one page at a time.
+      is: [ pageable ]
+      responses:
+        200:
+          body:
+            type: <<pageType>>
+        400:
+          body:
+            type: emp.Problem
+    post:
+      description: Create one item in <<resourcePathName>>.
+      body:
+        type: <<inputType>>
+      responses:
+        201:
+          headers:
+            Location:
+              description: URL of the new item.
+              type: string
+            ETag:
+              type: string
+          body:
+            type: <<itemType>>
+        400:
+          body:
+            type: emp.Problem
+        409:
+          body:
+            type: emp.Problem
+    options:
+      description: The HTTP methods the collection supports.
+      responses:
+        200:
+          headers:
+            Allow:
+              type: string
+              example: GET,POST,HEAD,OPTIONS
+  member:
+    description: One item of the collection.
+    uriParameters:
+      id:
+        type: integer
+        format: int64
+        minimum: 1
+    get:
+      description: Read one item. Send If-None-Match with the ETag to get 304 when it has not changed.
+      headers:
+        If-None-Match:
+          type: string
+          required: false
+      responses:
+        200:
+          headers:
+            ETag:
+              type: string
+          body:
+            type: <<itemType>>
+        304:
+          description: Not modified since the given ETag.
+        404:
+          body:
+            type: emp.Problem
+    head:
+      description: Same as GET without a body; used to check that an item exists and read its ETag.
+      responses:
+        200:
+          headers:
+            ETag:
+              type: string
+        404:
+    put:
+      description: Replace the whole item.
+      is: [ conditional ]
+      body:
+        type: <<inputType>>
+      responses:
+        200:
+          headers:
+            ETag:
+              type: string
+          body:
+            type: <<itemType>>
+        400:
+          body:
+            type: emp.Problem
+        404:
+          body:
+            type: emp.Problem
+        409:
+          body:
+            type: emp.Problem
+    patch:
+      description: Change only the fields that are sent.
+      is: [ conditional ]
+      body:
+        type: <<patchType>>
+      responses:
+        200:
+          headers:
+            ETag:
+              type: string
+          body:
+            type: <<itemType>>
+        400:
+          body:
+            type: emp.Problem
+        404:
+          body:
+            type: emp.Problem
+        409:
+          body:
+            type: emp.Problem
+    delete:
+      description: Delete the item.
+      responses:
+        204:
+          description: Deleted.
+        404:
+          body:
+            type: emp.Problem
+    options:
+      description: The HTTP methods the item supports.
+      responses:
+        200:
+          headers:
+            Allow:
+              type: string
+              example: GET,HEAD,PUT,PATCH,DELETE,OPTIONS
+
+traits:
+  pageable:
+    queryParameters:
+      page:
+        type: integer
+        minimum: 0
+        default: 0
+        required: false
+      size:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+        required: false
+      sort:
+        enum: [ id, lastName, hireDate, salary ]
+        default: id
+        required: false
+      direction:
+        enum: [ asc, desc ]
+        default: asc
+        required: false
+  conditional:
+    headers:
+      If-Match:
+        description: Optional optimistic-locking check; the request fails with 412 if the ETag differs.
+        type: string
+        required: false
+    responses:
+      412:
+        body:
+          type: emp.Problem
+
+/employees:
+  type:
+    collection:
+      itemType: emp.Employee
+      inputType: emp.EmployeeRequest
+      pageType: emp.EmployeePage
+  get:
+    queryParameters:
+      department:
+        type: emp.Department
+        required: false
+      status:
+        type: emp.EmployeeStatus
+        required: false
+  post:
+    body:
+      example: !include examples/employee-request.json
+
+  /{id}:
+    type:
+      member:
+        itemType: emp.Employee
+        inputType: emp.EmployeeRequest
+        patchType: emp.EmployeePatch
+    get:
+      responses:
+        200:
+          body:
+            example: !include examples/employee.json
+    patch:
+      body:
+        example: !include examples/employee-patch.json

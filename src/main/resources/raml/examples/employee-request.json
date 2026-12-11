@@ -1,0 +1,10 @@
+{
+  "firstName": "Asha",
+  "lastName": "Rao",
+  "email": "asha.rao@example.com",
+  "department": "ENGINEERING",
+  "jobTitle": "Software Engineer",
+  "salary": 85000.00,
+  "hireDate": "2024-04-01",
+  "status": "ACTIVE"
+}

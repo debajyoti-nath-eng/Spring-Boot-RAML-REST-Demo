@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Spring Boot RAML REST Demo
+    An Employee Management REST API whose contract is written in RAML 1.0. The Spring Boot implementation
+    is checked against the RAML file by contract tests, and the RAML file is served by the running application.
+    Licensed under the Apache License, Version 2.0 (see LICENSE).
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.5.16</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.example</groupId>
+    <artifactId>spring-boot-raml-rest-demo</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <packaging>jar</packaging>
+    <name>Spring Boot RAML REST Demo</name>
+    <description>
+        Employee Management REST API described by a RAML 1.0 contract: GET, POST, PUT, PATCH, DELETE, HEAD and
+        OPTIONS endpoints, Spring Data JPA, Bean Validation, ProblemDetail errors, ETags, and JUnit 5 + Mockito
+        tests plus RAML contract tests (raml-parser-2).
+    </description>
+    <url>https://github.com/debajyoti-nath-eng/Spring-Boot-RAML-REST-Demo</url>
+    <inceptionYear>2026</inceptionYear>
+
+    <licenses>
+        <license>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <developers>
+        <developer>
+            <id>debajyoti-nath-eng</id>
+            <name>Debajyoti Nath</name>
+            <url>https://github.com/debajyoti-nath-eng</url>
+        </developer>
+    </developers>
+
+    <scm>
+        <connection>scm:git:https://github.com/debajyoti-nath-eng/Spring-Boot-RAML-REST-Demo.git</connection>
+        <developerConnection>scm:git:https://github.com/debajyoti-nath-eng/Spring-Boot-RAML-REST-Demo.git</developerConnection>
+        <url>https://github.com/debajyoti-nath-eng/Spring-Boot-RAML-REST-Demo</url>
+        <tag>HEAD</tag>
+    </scm>
+
+    <properties>
+        <!-- Compiled for Java 17 (runs on 17 and 21). -->
+        <java.version>17</java.version>
+        <raml-parser.version>1.0.51</raml-parser.version>
+        <jacoco.version>0.8.13</jacoco.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- JUnit 5, Mockito, AssertJ, MockMvc, JSONPath -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- RAML 1.0 parser: validates the contract and reads it in the contract tests -->
+        <dependency>
+            <groupId>org.raml</groupId>
+            <artifactId>raml-parser-2</artifactId>
+            <version>${raml-parser.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+            <!-- Code coverage: target/site/jacoco/index.html after mvn verify -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco.version}</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>
